@@ -9,6 +9,6 @@
   <body>
     <x-navbar />
     {{$slot}}
-    
+    <script src="https://kit.fontawesome.com/c434305017.js" crossorigin="anonymous"></script>
   </body>
 </html>

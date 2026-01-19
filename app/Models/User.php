@@ -45,4 +45,7 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    public function brani(){
+        return $this->hasMany(Info::class);
+    }
 }
