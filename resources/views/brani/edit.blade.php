@@ -2,7 +2,7 @@
     <main class="container">
         <section class="row justify-content-center">
             <div class="col-6 col-md-6">
-                <form action="{{route('brano_update', compact('brano'))}}" method="POST">
+                <form action="{{route('brano_update', compact('brano'))}}" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method("put")
                     <div class="mb-3 mt-5">
@@ -19,11 +19,22 @@
                     </div>
                     <div class="mb-3">
                         <label for="img" class="form-label">Nuova Copertina:</label>
-                        <input class="form-control" type="file" id="img" name="img" value="{{$brano->img}}">
+                        <input class="form-control" type="file" id="img" name="img">
                     </div>
                     <div class="mb-3">
                         <label for="song" class="form-label">Nuova Canzone:</label>
-                        <input class="file" type="file" id="song" name="song" value="{{$brano->song}}">
+                        <input class="form-control" type="file" id="song" name="song">
+                    </div>
+                    <div class="mb-3">
+                        <p>Modifica Generi:</p>
+                        @foreach($genres as $genre)
+                        <div class="gap-2">
+                            <input class="form-check-input" type="checkbox" value="{{$genre->id}}" id="{{$genre->id}}" name="genres[]">
+                            <label class="form-check-label" for="{{$genre->id}}">
+                                {{$genre->name}}
+                            </label>
+                        </div>
+                        @endforeach
                     </div>
                     <div class="col-auto">
                         <button type="submit" class="btn btn-primary mb-3">Modifica</button>

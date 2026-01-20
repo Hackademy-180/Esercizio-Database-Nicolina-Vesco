@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Info;
+use App\Models\Genre;
+use App\Http\Requests\BraniRequest;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-
-use App\Models\Info;
 
 
 class PublicController extends Controller
@@ -18,40 +20,45 @@ class PublicController extends Controller
         return view("brani.brani", compact("brani"));
     }
     public function brani_create(){
-        return view("brani.create");
+        $genres= Genre::all();
+        return view("brani.create", compact('genres'));
     }
 
-    public function brano_add(Request $request){
-          Info::create([
+    public function brano_add(BraniRequest $request){
+          $brano = Info::create([
             "title" => $request->title,
             "author" => $request->author,
             "year"=>$request->year,
             "img"=> $request->file("img") ? $request->file("img")->store("image", "public"): "media/default.png",
             "song"=> $request->file("song") ? $request->file("song")->store("songs", "public"): null,
-            "user_id" => Auth::user()->id
-
+            "user_id" => Auth::user()->id,
         ]);
+        $brano->genres()->attach($request->genres);
         return redirect(route("homepage"))->with("status", "Brano caricato correttamente!");
 
     }
+  
     public function show(Info $brano){
         return view("brani.detail", compact("brano"));
     }
     public function edit(Info $brano){
-        return view("brani.edit", compact("brano"));
+        $genres= Genre::all();
+        return view("brani.edit", compact("genres", "brano"));
     }
     public function update(Request $request, Info $brano){
-
         $brano->update([
             "title" => $request->title,
             "author" => $request->author,
             "year"=>$request->year,
             "img"=> $request->file("img") ? $request->file("img")->store("image", "public"): "media/default.png",
-            "song"=> $request->file("song") ? $request->file("song")->store("songs", "public"): null
+            "song"=> $request->file("song") ? $request->file("song")->store("songs", "public"): null,
         ]);
+        $brano->genres()->detach();
+        $brano->genres()->attach($request->genres);
         return redirect(route("brano_show", compact("brano")));
     }
     public function destroy(Info $brano){
+        $brano->genres()->detach();
         $brano->delete();
         return redirect(route("brani"));
     }
